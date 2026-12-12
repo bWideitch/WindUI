@@ -1660,10 +1660,19 @@ return function(Config)
 		end
 	end)
 
-	task.spawn(function()
-		--task.wait(1.38583)
-		Window:Open()
-	end)
+    task.spawn(function()
+        if typeof(Config.Intro) == "function" then
+            Window.UIElements.Main.Size = Window.Size
+            Window.UIElements.Main.Visible = true
+            Window.UIElements.Main.Main.Visible = false
+
+            Config.Intro(Window.UIElements.Main, function()
+                Window:Open()
+            end)
+        else
+            Window:Open()
+        end
+    end)
 
 	function Window:EditOpenButton(OpenButtonConfig)
 		return Window.OpenButtonMain:Edit(OpenButtonConfig)
