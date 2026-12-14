@@ -4,6 +4,35 @@ local Creator = require("../../modules/Creator")
 local New = Creator.New
 local Tween = Creator.Tween
 
+local function AnimatePopup(Main)
+    local OriginalSize = Main.Size
+    local OriginalPosition = Main.Position
+    local OriginalTransparency = Main.BackgroundTransparency
+
+    Main.Size = UDim2.new(
+        OriginalSize.X.Scale * 0.92,
+        OriginalSize.X.Offset * 0.92,
+        OriginalSize.Y.Scale * 0.92,
+        OriginalSize.Y.Offset * 0.92
+    )
+
+    Main.Position = OriginalPosition + UDim2.fromOffset(0, 12)
+    Main.BackgroundTransparency = 1
+
+    local Animation = Tween(
+        Main,
+        0.35,
+        {
+            Size = OriginalSize,
+            Position = OriginalPosition,
+            BackgroundTransparency = OriginalTransparency
+        },
+        Enum.EasingStyle.Quint,
+        Enum.EasingDirection.Out
+    )
+
+    Animation:Play()
+end
 
 function PopupModule.new(PopupConfig, Parent)
     local Popup = {
@@ -185,7 +214,7 @@ function PopupModule.new(PopupConfig, Parent)
     end
     
     Dialog:Open()
-    
+    AnimatePopup(Dialog.UIElements.Main)
     
     return Popup
 end
