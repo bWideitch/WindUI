@@ -36336,12 +36336,12 @@ end
 
 
 for ar,as in ipairs(al.Cards or{})do
-ak:AddCard(as)
+am:AddCard(as)
 end
 
 
 if al.SelectedIndex then
-ak:Select(al.SelectedIndex)
+am:Select(al.SelectedIndex)
 end
 
 return am.__type,am
