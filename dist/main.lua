@@ -28094,7 +28094,7 @@ ae.BackgroundTransparency=1
 
 local ai=ad(
 ae,
-0.35,
+0.4,
 {
 Size=af,
 Position=ag,
@@ -36029,6 +36029,325 @@ end
 
 return ai end function a.ag():typeof(__modImpl())local aa=a.cache.ag if not aa then aa={c=__modImpl()}a.cache.ag=aa end return aa.c end end do local function __modImpl()
 
+
+local aa=a.j()
+
+local af=game:GetService"TweenService"
+
+local ai={}
+
+function ai.New(ak,al)
+local am={
+__type="Cards",
+Title=al.Title or"Card",
+CardWidth=al.CardWidth or 150,
+CardHeight=al.CardHeight or 190,
+Spacing=al.Spacing or 12,
+SelectedIndex=nil,
+UIElements={},
+Items={},
+Connections={},
+}
+
+local function Create(an,ao,ap)
+local aq=Instance.new(an)
+
+for ar,as in pairs(ao or{})do
+aq[ar]=as
+end
+
+aq.Parent=ap
+
+return aq
+end
+
+local function Tween(an,ao,ap)
+local aq=af:Create(
+an,
+TweenInfo.new(ap or 0.2,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),
+ao
+)
+
+aq:Play()
+return aq
+end
+
+
+local an=Create("Frame",{
+Name="Cards",
+BackgroundTransparency=1,
+Size=UDim2.new(1,0,0,am.CardHeight+42),
+AutomaticSize=Enum.AutomaticSize.None,
+},al.Parent)
+
+am.UIElements.Main=an
+
+
+local ao=Create("TextLabel",{
+Name="Title",
+BackgroundTransparency=1,
+Size=UDim2.new(1,0,0,25),
+Font=Enum.Font.GothamBold,
+Text=am.Title,
+TextSize=15,
+TextColor3=Color3.fromRGB(240,240,240),
+TextXAlignment=Enum.TextXAlignment.Left,
+},an)
+
+am.UIElements.Title=ao
+
+
+local ap=Create("ScrollingFrame",{
+Name="CardScroller",
+BackgroundTransparency=1,
+BorderSizePixel=0,
+Position=UDim2.new(0,0,0,32),
+Size=UDim2.new(1,0,0,am.CardHeight+10),
+CanvasSize=UDim2.new(0,0,0,0),
+AutomaticCanvasSize=Enum.AutomaticSize.X,
+ScrollingDirection=Enum.ScrollingDirection.X,
+ScrollBarThickness=3,
+ScrollBarImageColor3=Color3.fromRGB(130,130,150),
+ScrollingEnabled=true,
+},an)
+
+am.UIElements.ScrollingFrame=ap
+
+
+local aq=Create("UIListLayout",{
+FillDirection=Enum.FillDirection.Horizontal,
+HorizontalAlignment=Enum.HorizontalAlignment.Left,
+VerticalAlignment=Enum.VerticalAlignment.Center,
+SortOrder=Enum.SortOrder.LayoutOrder,
+Padding=UDim.new(0,am.Spacing),
+},ap)
+
+am.UIElements.ListLayout=aq
+
+local function UpdateCanvas()
+ap.CanvasSize=UDim2.new(
+0,
+aq.AbsoluteContentSize.X,
+0,
+0
+)
+end
+
+local function UpdateSelection()
+for ar,as in ipairs(am.Items)do
+local at=ar==am.SelectedIndex
+
+Tween(as.Stroke,{
+Color=at
+and Color3.fromRGB(120,145,255)
+or Color3.fromRGB(75,75,90),
+
+Transparency=at and 0 or 0.25,
+Thickness=at and 2.5 or 1.2,
+},0.2)
+
+if at then
+Tween(as.Button,{
+Size=UDim2.new(0,am.CardWidth,0,am.CardHeight),
+},0.15)
+end
+end
+end
+
+function am.Select(ar,as)
+if not ar.Items[as]then
+return
+end
+
+ar.SelectedIndex=as
+UpdateSelection()
+
+return ar.Items[as]
+end
+
+function am.AddCard(ar,as)
+as=as or{}
+
+local at=#ar.Items+1
+
+local au={
+Title=as.Title or"Untitled",
+Desc=as.Desc or"",
+Image=as.Image or"",
+Callback=as.Callback or function()end,
+Locked=as.Locked or false,
+}
+
+
+local av=Create("ImageButton",{
+Name="Card_"..at,
+Size=UDim2.new(0,ar.CardWidth,0,ar.CardHeight),
+BackgroundColor3=Color3.fromRGB(25,25,32),
+BackgroundTransparency=0,
+BorderSizePixel=0,
+AutoButtonColor=false,
+Image=au.Image,
+ImageColor3=Color3.fromRGB(255,255,255),
+ScaleType=Enum.ScaleType.Crop,
+LayoutOrder=at,
+},ap)
+
+Create("UICorner",{
+CornerRadius=UDim.new(0,10),
+},av)
+
+
+local aw=Create("UIStroke",{
+Color=Color3.fromRGB(75,75,90),
+Thickness=1.2,
+Transparency=0.25,
+ApplyStrokeMode=Enum.ApplyStrokeMode.Border,
+},av)
+
+
+local ax=Create("Frame",{
+Name="GradientOverlay",
+BackgroundColor3=Color3.fromRGB(10,10,15),
+BackgroundTransparency=0.15,
+BorderSizePixel=0,
+AnchorPoint=Vector2.new(0,1),
+Position=UDim2.new(0,0,1,0),
+Size=UDim2.new(1,0,0,85),
+},av)
+
+Create("UICorner",{
+CornerRadius=UDim.new(0,10),
+},ax)
+
+Create("UIGradient",{
+Rotation=90,
+Transparency=NumberSequence.new{
+NumberSequenceKeypoint.new(0,1),
+NumberSequenceKeypoint.new(1,0.05),
+},
+},ax)
+
+
+local ay=Create("TextLabel",{
+Name="Title",
+BackgroundTransparency=1,
+Position=UDim2.new(0,10,1,-48),
+Size=UDim2.new(1,-20,0,22),
+Font=Enum.Font.GothamBold,
+Text=au.Title,
+TextColor3=Color3.fromRGB(255,255,255),
+TextSize=13,
+TextXAlignment=Enum.TextXAlignment.Left,
+TextTruncate=Enum.TextTruncate.AtEnd,
+ZIndex=3,
+},av)
+
+
+local az=Create("TextLabel",{
+Name="Description",
+BackgroundTransparency=1,
+Position=UDim2.new(0,10,1,-26),
+Size=UDim2.new(1,-20,0,17),
+Font=Enum.Font.Gotham,
+Text=au.Desc,
+TextColor3=Color3.fromRGB(190,190,200),
+TextSize=10,
+TextXAlignment=Enum.TextXAlignment.Left,
+TextTruncate=Enum.TextTruncate.AtEnd,
+ZIndex=3,
+},av)
+
+
+aa.AddSignal(av.MouseEnter,function()
+if au.Locked then
+return
+end
+
+Tween(aw,{
+Color=Color3.fromRGB(155,170,255),
+Transparency=0,
+},0.15)
+
+Tween(av,{
+BackgroundColor3=Color3.fromRGB(40,40,52),
+},0.15)
+end)
+
+aa.AddSignal(av.MouseLeave,function()
+if ar.SelectedIndex==at then
+return
+end
+
+Tween(aw,{
+Color=Color3.fromRGB(75,75,90),
+Transparency=0.25,
+},0.15)
+
+Tween(av,{
+BackgroundColor3=Color3.fromRGB(25,25,32),
+},0.15)
+end)
+
+
+aa.AddSignal(av.MouseButton1Click,function()
+if au.Locked then
+return
+end
+
+ar:Select(at)
+
+task.spawn(function()
+aa.SafeCallback(au.Callback)
+end)
+end)
+
+au.Button=av
+au.Stroke=aw
+au.TitleLabel=ay
+au.DescLabel=az
+
+table.insert(ar.Items,au)
+
+UpdateCanvas()
+
+return au
+end
+
+function am.Clear(ar)
+for as,at in ipairs(ar.Items)do
+at.Button:Destroy()
+end
+
+table.clear(ar.Items)
+ar.SelectedIndex=nil
+
+UpdateCanvas()
+end
+
+function am.SetTitle(ar,as)
+ar.Title=as
+ao.Text=as
+end
+
+function am.Destroy(ar)
+ar:Clear()
+an:Destroy()
+end
+
+
+for ar,as in ipairs(al.Cards or{})do
+ak:AddCard(as)
+end
+
+
+if al.SelectedIndex then
+ak:Select(al.SelectedIndex)
+end
+
+return am.__type,am
+end
+
+return ai end function a.ah():typeof(__modImpl())local aa=a.cache.ah if not aa then aa={c=__modImpl()}a.cache.ah=aa end return aa.c end end do local function __modImpl()
 return{
 Elements={
 Paragraph=a.J(),
@@ -36050,7 +36369,8 @@ HStack=a.ac(),
 VStack=a.ad(),
 Viewport=a.ae(),
 Video=a.af(),
-ScrollingParagraph=a.ag()
+ScrollingParagraph=a.ag(),
+Cards=a.ah()
 },
 Load=function(aa,af,ai,ak,al,am,an,ao,ap)
 for aq,ar in next,ai do
@@ -36178,7 +36498,7 @@ end
 end
 end
 end,
-}end function a.ah():typeof(__modImpl())local aa=a.cache.ah if not aa then aa={c=__modImpl()}a.cache.ah=aa end return aa.c end end do local function __modImpl()
+}end function a.ai():typeof(__modImpl())local aa=a.cache.ai if not aa then aa={c=__modImpl()}a.cache.ai=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -36632,7 +36952,7 @@ end
 
 
 
-local aA=a.ah()
+local aA=a.ai()
 
 aA.Load(
 ar,
@@ -36826,7 +37146,7 @@ ao.OnChangeFunc(aq)
 end
 end
 
-return ao end function a.ai():typeof(__modImpl())local aa=a.cache.ai if not aa then aa={c=__modImpl()}a.cache.ai=aa end return aa.c end end do local function __modImpl()
+return ao end function a.aj():typeof(__modImpl())local aa=a.cache.aj if not aa then aa={c=__modImpl()}a.cache.aj=aa end return aa.c end end do local function __modImpl()
 
 local aa={}
 
@@ -36835,7 +37155,7 @@ local af=a.j()
 local ai=af.New
 local ak=af.Tween
 
-local al=a.ai()
+local al=a.aj()
 
 function aa.New(am,an,ao,ap,aq)
 local ar={
@@ -37005,7 +37325,7 @@ return ar
 end
 
 
-return aa end function a.aj():typeof(__modImpl())local aa=a.cache.aj if not aa then aa={c=__modImpl()}a.cache.aj=aa end return aa.c end end do local function __modImpl()
+return aa end function a.ak():typeof(__modImpl())local aa=a.cache.ak if not aa then aa={c=__modImpl()}a.cache.ak=aa end return aa.c end end do local function __modImpl()
 return{
 Tab="table-of-contents",
 Paragraph="type",
@@ -37018,7 +37338,7 @@ Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
 ProgressBar="chart-bar",
-}end function a.ak():typeof(__modImpl())local aa=a.cache.ak if not aa then aa={c=__modImpl()}a.cache.ak=aa end return aa.c end end do local function __modImpl()
+}end function a.al():typeof(__modImpl())local aa=a.cache.al if not aa then aa={c=__modImpl()}a.cache.al=aa end return aa.c end end do local function __modImpl()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -37043,7 +37363,7 @@ Radius=22,
 Width=400,
 MaxHeight=380,
 
-Icons=a.ak(),
+Icons=a.al(),
 }
 
 local aq=ak("TextBox",{
@@ -37561,7 +37881,7 @@ end)
 return ap
 end
 
-return af end function a.al():typeof(__modImpl())local aa=a.cache.al if not aa then aa={c=__modImpl()}a.cache.al=aa end return aa.c end end do local function __modImpl()
+return af end function a.am():typeof(__modImpl())local aa=a.cache.am if not aa then aa={c=__modImpl()}a.cache.am=aa end return aa.c end end do local function __modImpl()
 
 
 
@@ -39238,8 +39558,8 @@ if aw.OpenButton and typeof(aw.OpenButton)=="table"then
 aw:EditOpenButton(aw.OpenButton)
 end
 
-local F=a.ai()
-local G=a.aj()
+local F=a.aj()
+local G=a.ak()
 local H=F.Init(aw,av.WindUI,av.WindUI.TooltipGui)
 H:OnChange(function(J)
 aw.CurrentTab=J
@@ -39696,7 +40016,7 @@ end)
 
 
 if not aw.HideSearchBar then
-local R=a.al()
+local R=a.am()
 local S=false
 
 
@@ -39785,7 +40105,7 @@ end
 
 
 return aw
-end end function a.am():typeof(__modImpl())local aa=a.cache.am if not aa then aa={c=__modImpl()}a.cache.am=aa end return aa.c end end end
+end end function a.an():typeof(__modImpl())local aa=a.cache.an if not aa then aa={c=__modImpl()}a.cache.an=aa end return aa.c end end end
 
 local aa={
 Window=nil,
@@ -40092,7 +40412,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(as.Language)
 
 function aa.CreateWindow(az,aA)
-local aB=a.am()
+local aB=a.an()
 
 if not am:IsStudio()and writefile then
 if not isfolder"WindUI"then
